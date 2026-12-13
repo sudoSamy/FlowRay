@@ -66,3 +66,31 @@ do not measure detection accuracy.
 
 Three features can produce identical vectors for unrelated traffic. Treat
 predictions as signals for review. Do not use them for automated blocking.
+
+## Optional local dashboard
+
+Install the updated requirements, then run inference with the dashboard enabled.
+
+```sh
+python -m pip install -r requirements.txt
+python -m flowray.inference --interface eth1 --model models/flowray.joblib --dashboard
+```
+
+Open <http://127.0.0.1:8000/> on the capture host. Use
+`--dashboard-port 8080` if the default port is occupied. Omit
+`--dashboard` for terminal-only operation. No retraining is required.
+
+The dashboard refreshes every second. Predictions appear after flow expiry
+(30 seconds idle or 120 seconds total). Flows/sec counts predictions in the
+last complete second. Trends cover five minutes. Session totals include
+all valid predictions. Suspicious means any non-BENIGN category and requires
+review. Skipped flows failed validation.
+
+Filter the newest 500 predictions by IP substring, protocol or category.
+Pause freezes the display while capture continues. Resume or reconnect to
+receive the latest snapshot. Ctrl+C flushes remaining flows to the terminal
+and stops the server. Restarting clears all dashboard history.
+
+The server binds to IPv4 loopback and has no authentication. Local users
+can read endpoint addresses and predictions. Use a trusted host and keep
+the service private. Charts load from bundled Chart.js 4.4.9 (MIT).

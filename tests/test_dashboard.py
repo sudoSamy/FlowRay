@@ -23,13 +23,81 @@ def test_session():
 def test_api():
     import asyncio
     from threading import Event
-    from fastapi.testclient import TestClient
+    import httpx
     from flowray.web import create_app, events
 
     state = Dashboard("test")
     stop = Event()
-    with TestClient(create_app(state, stop), base_url="http://localhost") as client:
-        assert client.get("/api/snapshot").json()["rows"] == []
-        assert client.get("/api/health").json()["interface"] == "test"
-        assert client.get("/api/health", headers={"host": "example.org"}).status_code == 400
-    assert asyncio.run(anext(events(state, stop))).startswith("data: ")
+
+    async def check():
+        transport = httpx.ASGITransport(app=create_app(state, stop))
+        async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as client:
+            assert (await client.get("/api/snapshot")).json()["rows"] == []
+            assert (await client.get("/api/health")).json()["interface"] == "test"
+            assert (await client.get("/", headers={"host": "example.org"})).status_code == 400
+            assert "Network monitor" in (await client.get("/")).text
+        stream = events(state, stop)
+        assert (await anext(stream)).startswith("data: ")
+        await stream.aclose()
+
+    asyncio.run(check())
+
+
+def test_slow_reader_and_reconnect():
+    import asyncio
+    import json
+    from threading import Event
+    from flowray.web import events
+
+    async def check():
+        state = Dashboard("fixture")
+        stop = Event()
+        slow = events(state, stop)
+        await anext(slow)
+        flow = Flow(Packet(0, "UDP", ("a", 1), ("b", 2)), 10)
+        for _ in range(100_000):
+            state.record(flow, "Brute Force")
+        fresh = events(state, stop)
+        data = json.loads((await anext(fresh)).removeprefix("data: "))
+        assert data["counts"]["Brute Force"] == 100_000
+        assert len(data["rows"]) == 500
+        assert data["rows"][0]["sequence"] == 100_000
+        await slow.aclose()
+        await fresh.aclose()
+
+    asyncio.run(check())
+
+
+def test_dashboard_cli(trained, monkeypatch, capsys):
+    import sys
+    from contextlib import contextmanager
+    from flowray import capture, inference, web
+
+    state = Dashboard("fixture")
+
+    @contextmanager
+    def serve(interface, port):
+        assert (interface, port) == ("fixture", 8042)
+        yield state.record
+
+    def feed(interface, consume, tick):
+        consume(Packet(0, "UDP", ("a", 1), ("b", 2)))
+        consume(Packet(0, "TCP", ("a", 1), ("b", 2)))
+
+    def classify(model, flow):
+        if flow.first.protocol == "TCP":
+            raise ValueError("Invalid flow features")
+        return "BENIGN"
+
+    monkeypatch.setattr(web, "serve", serve)
+    monkeypatch.setattr(capture, "capture", feed)
+    monkeypatch.setattr(inference, "load_model", lambda path: trained[1])
+    monkeypatch.setattr(inference, "predict", classify)
+    monkeypatch.setattr(sys, "argv", ["inference", "--interface", "fixture",
+                                    "--model", "fixture", "--dashboard",
+                                    "--dashboard-port", "8042"])
+    inference.main()
+    output = capsys.readouterr()
+    assert output.out == "a:1 -> b:2 UDP BENIGN\n"
+    assert "Invalid flow features" in output.err
+    assert state.snapshot()["total"] == state.snapshot()["skipped"] == 1
