@@ -1,0 +1,45 @@
+"""Read passive IPv4 transport metadata without retaining packets."""
+
+from dataclasses import dataclass
+
+from scapy.all import IP, TCP, UDP, sniff
+
+
+@dataclass(frozen=True)
+class Packet:
+    time_us: int
+    protocol: str
+    source: tuple[str, int]
+    destination: tuple[str, int]
+
+
+def parse(frame):
+    ip = frame.getlayer(IP)
+    if ip is None or ip.version != 4 or ip.frag or ip.flags.MF:
+        return None
+    transport = ip.payload
+    if ip.proto == 6 and isinstance(transport, TCP):
+        if transport.dataofs is not None and transport.dataofs < 5:
+            return None
+        protocol = "TCP"
+    elif ip.proto == 17 and isinstance(transport, UDP):
+        if transport.len is not None and transport.len < 8:
+            return None
+        protocol = "UDP"
+    else:
+        return None
+    if ip.ihl is not None and ip.ihl < 5:
+        return None
+    return Packet(
+        int(frame.time * 1_000_000), protocol,
+        (ip.src, transport.sport), (ip.dst, transport.dport),
+    )
+
+
+def capture(interface, consume):
+    def receive(frame):
+        packet = parse(frame)
+        if packet is not None:
+            consume(packet)
+
+    sniff(iface=interface, store=False, prn=receive)
