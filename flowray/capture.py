@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from scapy.all import IP, TCP, UDP, sniff
+from scapy.all import IP, TCP, UDP, conf, sniff
 
 
 @dataclass(frozen=True)
@@ -36,10 +36,19 @@ def parse(frame):
     )
 
 
-def capture(interface, consume):
+def capture(interface, consume, tick):
+    """Keep one socket open while allowing periodic expiry during silence."""
     def receive(frame):
         packet = parse(frame)
         if packet is not None:
             consume(packet)
 
-    sniff(iface=interface, store=False, prn=receive)
+    listener = conf.L2listen(iface=interface)
+    try:
+        while not listener.closed:
+            sniff(opened_socket=listener, store=False, prn=receive, timeout=1,
+                  chainCC=True)
+            tick()
+        raise OSError("Capture socket closed unexpectedly")
+    finally:
+        listener.close()
