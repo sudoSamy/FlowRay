@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowRayAI · Network monitor</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="chart.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path d="M1 17H8L13 4L21 28L26 15H35" fill="none" stroke="#50e1c4" stroke-width="4"/></svg>
+<strong>FlowRayAI</strong><span id="session"></span><b id="status">Connecting</b></header>
+<main>
+<h1>Network monitor</h1>
+<div class="cards">
+<section>Classified flows<strong id="total">—</strong></section>
+<section>Benign<strong id="benign">—</strong></section>
+<section>Suspicious<strong id="alerts">—</strong></section>
+<section>Flows / sec<strong id="rate">—</strong></section>
+</div>
+<div class="plots">
+<section><h2>Classification trend <small>Last 5 minutes</small></h2>
+<div class="plot"><canvas id="trend" aria-label="Benign and suspicious flow counts per second"></canvas></div></section>
+<section><h2>Categories <small>This session</small></h2>
+<div class="plot"><canvas id="categories" aria-label="Session counts by category"></canvas></div></section>
+</div>
+<section><h2>Recent predictions <small id="skipped"></small></h2>
+<div id="controls"></div>
+<div class="scroll"><table><thead><tr><th>Local time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Prediction</th></tr></thead>
+<tbody id="rows"></tbody></table><p id="empty">Waiting for completed flows…</p></div></section>
+<p>Suspicious predictions require review. They do not confirm an intrusion.</p>
+</main></body></html>

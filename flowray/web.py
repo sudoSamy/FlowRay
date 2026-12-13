@@ -9,6 +9,7 @@ from threading import Event, Thread
 from time import monotonic
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 import uvicorn
@@ -40,6 +41,7 @@ def create_app(state, stop):
         return StreamingResponse(events(state, stop), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-store"})
 
+    app.mount("/", StaticFiles(directory=Path(__file__).with_name("static"), html=True))
     return app
 
 
