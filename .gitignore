@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FlowRayAI local data, models and credentials
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+models/
+*.joblib
+*.pcap*
+*.cap
+.env*
+.aws/
+*.pem
+*.key
+credentials*
