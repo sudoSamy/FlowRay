@@ -29,7 +29,7 @@ def predict(model, flow):
     return CATEGORIES[model.predict(rows)[0]]
 
 
-def run(interface, model):
+def run(interface, model, on_prediction=None):
     import sys
     from time import time_ns
     from .capture import capture
@@ -42,11 +42,15 @@ def run(interface, model):
             label = predict(model, flow)
         except ValueError as error:
             print(error, file=sys.stderr)
+            if on_prediction:
+                on_prediction(flow, None)
             return
         packet = flow.first
         src, sport = packet.source
         dst, dport = packet.destination
         print(f"{src}:{sport} -> {dst}:{dport} {packet.protocol} {label}", flush=True)
+        if on_prediction:
+            on_prediction(flow, label)
 
     def consume(packet):
         completed = table.add(packet)
