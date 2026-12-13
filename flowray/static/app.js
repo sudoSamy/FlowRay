@@ -53,11 +53,52 @@ function render(data) {
     categories.data.datasets[0].backgroundColor = categories.data.labels.map(
         name => name === "BENIGN" ? green : orange);
     categories.update();
-    drawRows(data.rows);
+    if (byId("category").options.length === 1) {
+        for (const name of categories.data.labels) byId("category").add(new Option(name, name));
+    }
+    if (visible?.rows[0]?.timestamp !== data.rows[0]?.timestamp || !visible) {
+        visible = data;
+        filter();
+    }
+}
+
+let latest, visible, paused = false;
+function filter() {
+    if (!visible) return;
+    const protocol = byId("protocol").value;
+    const category = byId("category").value;
+    const ip = byId("ip").value.trim();
+    byId("empty").textContent = visible.rows.length ? "No matching flows" : "Waiting for completed flows…";
+    drawRows(visible.rows.filter(row =>
+        (!protocol || protocol === row.protocol) && (!category || category === row.category)
+        && (row.source[0].includes(ip) || row.destination[0].includes(ip))));
+}
+byId("controls").oninput = filter;
+byId("pause").onclick = () => {
+    paused = !paused;
+    byId("pause").textContent = paused ? "Resume display" : "Pause display";
+    if (!paused && latest) render(latest);
+    updateStatus();
+};
+
+let connected = false, timer;
+function updateStatus() {
+    const status = byId("status");
+    status.textContent = !connected ? "Reconnecting…" : !latest.active ? "Inactive" :
+        paused ? "Display paused" : "● Live";
+    status.className = connected && latest.active && !paused ? "good" : "warn";
 }
 
 const stream = new EventSource("/api/events");
+stream.onerror = () => {
+    connected = false;
+    updateStatus();
+};
 stream.onmessage = event => {
-    byId("status").textContent = "Live";
-    render(JSON.parse(event.data));
+    latest = JSON.parse(event.data);
+    connected = true;
+    clearTimeout(timer);
+    timer = setTimeout(stream.onerror, 5000);
+    updateStatus();
+    if (!paused) render(latest);
 };

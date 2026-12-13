@@ -23,3 +23,7 @@ td{font:14px monospace;color:#d5e2f4}
 th{background:#19263a;position:sticky;top:0;font-size:13px}
 p{font-size:13px;text-align:center;padding:12px}
 @media(max-width:850px){.cards{grid-template-columns:1fr 1fr}.plots{grid-template-columns:1fr}section{padding:13px}header{padding-block:12px}#session{order:3;width:100%}#status{margin-left:auto}small{display:block;float:none}}
+#controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+button,input,select{color:#edf3ff;background:#0b1421;border:1px solid #364761;padding:9px 12px;border-radius:7px;font:inherit;max-width:100%}
+button{cursor:pointer;margin-left:auto;color:#50e1c4;border-color:#378678}
+button:hover{background:#18403e}

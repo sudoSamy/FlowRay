@@ -22,7 +22,11 @@
 <div class="plot"><canvas id="categories" aria-label="Session counts by category"></canvas></div></section>
 </div>
 <section><h2>Recent predictions <small id="skipped"></small></h2>
-<div id="controls"></div>
+<div id="controls">
+<input id="ip" placeholder="Filter by IP address" aria-label="Filter by IP address">
+<select id="protocol" aria-label="Protocol"><option value="">All protocols</option><option>TCP</option><option>UDP</option></select>
+<select id="category" aria-label="Category"><option value="">All categories</option></select>
+<button id="pause">Pause display</button></div>
 <div class="scroll"><table><thead><tr><th>Local time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Prediction</th></tr></thead>
 <tbody id="rows"></tbody></table><p id="empty">Waiting for completed flows…</p></div></section>
 <p>Suspicious predictions require review. They do not confirm an intrusion.</p>
