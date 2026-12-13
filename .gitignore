@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+models/
+*.joblib
+*.pcap*
+*.cap
+.env*
+.aws/
+*.pem
+*.key
+credentials*
