@@ -42,3 +42,18 @@ class FlowTable:
         flows = list(self.active.values())
         self.active.clear()
         return flows
+
+
+FEATURES = ("Flow Duration", "Total Fwd Packets", "Total Backward Packets")
+
+
+def vector(flow):
+    return (flow.last_us - flow.first.time_us, flow.forward, flow.backward)
+
+
+def valid_rows(rows):
+    """Return a boolean mask for numeric arrays in FEATURES order."""
+    import numpy as np
+
+    return (np.isfinite(rows).all(axis=1) & (rows >= 0).all(axis=1)
+            & (np.floor(rows) == rows).all(axis=1) & (rows[:, 1] > 0))
