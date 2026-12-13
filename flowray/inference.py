@@ -77,10 +77,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--interface", required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--dashboard", action="store_true")
+    parser.add_argument("--dashboard-port", type=int, default=8000)
     args = parser.parse_args()
     try:
         model = load_model(args.model)
-        run(args.interface, model)
+        if args.dashboard:
+            from .web import serve
+            with serve(args.interface, args.dashboard_port) as record:
+                run(args.interface, model, record)
+        else:
+            run(args.interface, model)
     except (OSError, ValueError, Scapy_Exception, EOFError) as error:
         parser.error(str(error))
 
