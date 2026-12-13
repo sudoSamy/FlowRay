@@ -2,7 +2,7 @@
 
 ## 1. Project overview
 
-**Status — planned.** FlowRayAI will turn passively observed network traffic
+**Status — implemented with offline tests. Real-data and live checks remain pending.** FlowRayAI turns passively observed network traffic
 into one classification per completed flow. The goal is to demonstrate an
 end-to-end path from mirrored packets to eight readable traffic categories
 using a model trained offline on CIC-IDS2017.
@@ -106,7 +106,7 @@ Keep web brute force distinct from FTP and SSH brute force.
 
 ## 10. Model training
 
-Planned command from the repository root:
+Command from the repository root:
 
 ```sh
 python -m flowray.train --data data/ --model models/flowray.joblib
@@ -123,7 +123,7 @@ classifier, ordered feature names and ID-to-category mapping together.
 
 ## 11. Live inference
 
-Planned command and example output:
+Command and example output:
 
 ```sh
 python -m flowray.inference --interface eth1 --model models/flowray.joblib
