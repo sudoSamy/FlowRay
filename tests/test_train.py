@@ -28,3 +28,21 @@ def test_reject_bad_data(tmp_path, contents):
     (tmp_path / "day.csv").write_text(contents)
     with pytest.raises(ValueError):
         prepare(tmp_path)
+
+
+def test_training(trained):
+    import joblib
+
+    path, model, matrix = trained
+    assert matrix.shape == (8, 8)
+    assert matrix.sum(axis=1).tolist() == [8] + [2] * 7
+    assert model.class_weight == "balanced"
+    assert joblib.load(path)["model"].classes_.tolist() == list(range(8))
+
+
+def test_missing_classes(tmp_path):
+    from flowray.train import train
+
+    (tmp_path / "day.csv").write_text(HEADER + "1,2,0,Bot\n")
+    with pytest.raises(ValueError, match="BENIGN"):
+        train(tmp_path, tmp_path / "bad.joblib")
