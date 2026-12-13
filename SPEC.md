@@ -176,3 +176,21 @@ Balanced weights cannot compensate for missing examples. A random split may
 overestimate performance on unfamiliar networks. Packet loss, asymmetric
 mirroring and differences in flow boundaries can change feature values.
 Treat predictions as indications for review, never as proof of intrusion.
+
+## 15. Optional local dashboard (post-MVP)
+
+Extend MVP scope with a read-only FastAPI dashboard on 127.0.0.1:8000.
+With --dashboard, run Uvicorn in a thread alongside capture. Preserve stdout
+and model semantics. Publish completed predictions into synchronized memory,
+keeping session counts, 300 seconds of trends and the latest 500 rows.
+Send snapshots over SSE every second. Serve all assets locally. No database,
+remote access, payload collection or capture controls.
+
+| # | Acceptance check | Local commit subject |
+| --- | --- | --- |
+| 10 | Document architecture and install dependencies | Define real-time dashboard architecture |
+| 11 | Verify bounded state and prediction events | Implement dashboard prediction state |
+| 12 | Verify optional CLI, API and streaming | Integrate real-time dashboard server |
+| 13 | Display metrics, charts and predictions | Build network monitoring dashboard |
+| 14 | Verify filtering, pause and connection states | Add dashboard monitoring controls |
+| 15 | Validate integration and document usage | Validate and document real-time dashboard |

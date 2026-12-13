@@ -9,7 +9,8 @@ Random Forest trained on CIC-IDS2017. Print one prediction per flow to
 standard output.
 
 Keep live processing in one Python process. Train offline. Defer additional
-models, capture engines, dashboards, and message queues until needed.
+models, capture engines, and message queues until needed.
+The post-MVP dashboard is optional, localhost-only and in memory.
 
 ## Project Layout
 
