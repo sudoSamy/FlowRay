@@ -1,4 +1,4 @@
-# FlowRay2 — FlowRayAI intrusion detection system
+# FlowRay — intrusion detection system
 
 FlowRayAI groups mirrored IPv4 TCP and UDP packets into bidirectional flows
 and prints one prediction per completed flow. A Random Forest uses duration
@@ -10,9 +10,29 @@ categories, feature definitions and milestone criteria.
 Run from the repository root. The tested environment uses Linux and Python
 3.14 with venv and pip available.
 
+Create and activate the virtual environment:
+
+Linux/macOS Bash command:
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+Windows PowerShell:
+```sh
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If You Get an "Execution Policy" Error:
+  you can allow local scripts for your user account:
+  ```sh
+  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+  .\.venv\Scripts\Activate.ps1
+  ```
+
+then:
+```sh
 python -m pip install -r requirements.txt
 python -m pytest
 ```
