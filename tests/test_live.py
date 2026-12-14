@@ -11,6 +11,8 @@ def test_live_path(monkeypatch, trained, capsys):
     monkeypatch.setattr(capture.conf, "L2listen", lambda iface: listener)
     monkeypatch.setattr("time.time_ns", lambda: 31_000_000_000)
     frames = []
+    # At the simulated tick (31 seconds), the first packet has been idle
+    # for 30 seconds. The second flow is classified when capture stops.
     for second in (1, 32):
         frame = IP(src="192.0.2.1", dst="192.0.2.2") / UDP(sport=123, dport=456)
         frame.time = second

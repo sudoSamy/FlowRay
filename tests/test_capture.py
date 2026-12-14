@@ -7,6 +7,7 @@ from flowray.capture import Packet, parse
 @pytest.mark.parametrize("layer", [TCP, UDP])
 def test_metadata(layer):
     frame = IP(src="192.0.2.1", dst="192.0.2.2") / layer(sport=123, dport=456)
+    # The expected packet expresses 1.25 seconds as 1,250,000 microseconds.
     frame.time = 1.25
     assert parse(frame) == Packet(1250000, layer.__name__,
                                   ("192.0.2.1", 123), ("192.0.2.2", 456))

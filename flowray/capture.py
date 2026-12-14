@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from scapy.all import IP, TCP, UDP, conf, sniff
 
 
+# A packet is one observation. Several packets can form one flow,
+# which is the unit the classifier labels.
 @dataclass(frozen=True)
 class Packet:
     time_us: int
@@ -15,6 +17,7 @@ class Packet:
 
 def parse(frame):
     ip = frame.getlayer(IP)
+    # Fragments may lack the port numbers needed to group packets reliably.
     if ip is None or ip.version != 4 or ip.frag or ip.flags.MF:
         return None
     transport = ip.payload
@@ -30,6 +33,8 @@ def parse(frame):
         return None
     if ip.ihl is not None and ip.ihl < 5:
         return None
+    # Scapy timestamps use seconds. Convert to microseconds so live flow
+    # durations use the same units as the training data.
     return Packet(
         int(frame.time * 1_000_000), protocol,
         (ip.src, transport.sport), (ip.dst, transport.dport),
@@ -46,6 +51,8 @@ def capture(interface, consume, tick):
     listener = conf.L2listen(iface=interface)
     try:
         while not listener.closed:
+            # Process each frame as it arrives. The timeout lets tick() close
+            # idle flows even when no new packets arrive.
             sniff(opened_socket=listener, store=False, prn=receive, timeout=1,
                   chainCC=True)
             tick()

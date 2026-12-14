@@ -7,6 +7,8 @@ def test_session():
     second = 0
     state = Dashboard("test", lambda: second)
     flow = Flow(Packet(0, "TCP", ("a", 1), ("b", 2)), 10)
+    # Advance a simulated clock past the 500-row limit. Earlier predictions
+    # should still contribute to the session total.
     for second in range(501):
         state.record(flow, "BENIGN")
     state.record(flow, None)
@@ -84,6 +86,8 @@ def test_dashboard_cli(trained, monkeypatch, capsys):
         consume(Packet(0, "UDP", ("a", 1), ("b", 2)))
         consume(Packet(0, "TCP", ("a", 1), ("b", 2)))
 
+    # Simulate one valid prediction and one rejected flow to check how
+    # each reaches the terminal and dashboard.
     def classify(model, flow):
         if flow.first.protocol == "TCP":
             raise ValueError("Invalid flow features")

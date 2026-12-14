@@ -19,6 +19,8 @@ from .dashboard import Dashboard
 
 async def events(state, stop):
     while not stop.is_set():
+        # Send a full snapshot each second so a reconnecting browser can
+        # display current totals without replaying past predictions.
         yield f"data: {json.dumps(state.snapshot())}\n\n"
         await asyncio.sleep(1)
 
@@ -65,6 +67,8 @@ def serve(interface, port):
                     raise OSError("Dashboard startup failed")
                 thread.join(0.01)
             state.set_active(True)
+            # The capture loop calls this function after prediction. The web
+            # thread reads the results without running the classifier again.
             yield state.record
         finally:
             state.set_active(False)

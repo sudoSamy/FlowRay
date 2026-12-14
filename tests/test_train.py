@@ -17,6 +17,8 @@ def test_cleaning(tmp_path, capsys):
     (tmp_path / "day.csv").write_text(HEADER + "1,2,0,Bot\ninf,1,0,BENIGN\n"
                                       "2,0,0,Bot\n,1,0,Bot\n")
     rows, labels = prepare(tmp_path)
+    # Only the first flow has valid features. Its Bot label must stay
+    # paired with it after the other rows are removed.
     assert rows.values.tolist() == [[1, 2, 0]]
     assert labels.tolist() == [5]
     assert "Dropped 3" in capsys.readouterr().out
@@ -35,6 +37,8 @@ def test_training(trained):
 
     path, model, matrix = trained
     assert matrix.shape == (8, 8)
+    # Each row sums to the number of true examples in that class.
+    # The 20% test split gives 8 of 40 benign flows and 2 of 10 per other class.
     assert matrix.sum(axis=1).tolist() == [8] + [2] * 7
     assert model.class_weight == "balanced"
     assert joblib.load(path)["model"].classes_.tolist() == list(range(8))

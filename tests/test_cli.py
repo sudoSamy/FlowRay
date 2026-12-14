@@ -21,6 +21,8 @@ def test_training_to_terminal(tmp_path, monkeypatch, capsys):
 
     original_capture = capture.capture
 
+    # These packets produce (1000, 2, 1), the pattern assigned to Brute Force
+    # in the synthetic CSV above. The label comes from that example.
     def feed(interface, consume, tick):
         assert interface == "fixture"
         a, b = ("192.0.2.1", 123), ("192.0.2.2", 80)
