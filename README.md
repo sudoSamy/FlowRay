@@ -10,7 +10,7 @@ categories, feature definitions and milestone criteria.
 Run from the repository root. The tested environment uses Linux and Python
 3.14 with venv and pip available.
 
-Create and activate the virtual environment:
+1- Create and activate the virtual environment:
 
 Linux/macOS Bash command:
 ```sh
@@ -31,7 +31,7 @@ If You Get an "Execution Policy" Error:
   .\.venv\Scripts\Activate.ps1
   ```
 
-then:
+2- then install the dependencies:
 ```sh
 python -m pip install -r requirements.txt
 python -m pytest
